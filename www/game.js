@@ -33,41 +33,15 @@ class FallingGame {
         this.initRankingName(); // ランキング名の初期化
         this.updateCreditDisplay(); // クレジット表示を更新
         this.checkMonthlyReward(); // 月次報酬チェック
-        
-        // 🔧 DEBUG: 全麻雀牌を取得（後で削除）
-        this.addAllTilesForDebug();
-        
-        // 🔧 DEBUG: コンプリート確認（後で削除）
-        this.checkCompleteForDebug();
     }
     
-    // 🔧 DEBUG: 全34種類の麻雀牌を取得（後で削除）
-    addAllTilesForDebug() {
-        const allTiles = this.getAllTiles();
-        const allTilesList = [
-            ...allTiles.manzu,
-            ...allTiles.pinzu,
-            ...allTiles.sozu,
-            ...allTiles.zihai
-        ];
-        this.collection = allTilesList;
-        this.saveCollection();
-        console.log('🔧 DEBUG: 全34種類の麻雀牌を取得しました');
-    }
-    
-    // 🔧 DEBUG: コンプリート画面を表示（後で削除）
-    checkCompleteForDebug() {
-        setTimeout(() => {
-            const allTiles = this.getAllTiles();
-            const totalTiles = allTiles.manzu.length + allTiles.pinzu.length + allTiles.sozu.length + allTiles.zihai.length;
-            if (this.collection.length === totalTiles) {
-                this.showCompletePopup();
-            }
-        }, 1000); // 1秒後に表示
-    }
-    
-    // 🔧 DEBUG: コンプリートポップアップ（後で削除）
+    // コンプリートポップアップ（一度のみ表示）
     showCompletePopup() {
+        // 既に表示済みかチェック
+        if (localStorage.getItem('collectionComplete') === 'true') {
+            return; // 既に表示済みなら何もしない
+        }
+        
         const overlay = document.createElement('div');
         overlay.style.cssText = `
             position: fixed;
@@ -1694,6 +1668,16 @@ class FallingGame {
         
         if (newTiles.length > 0) {
             this.saveCollection();
+            
+            // コンプリートチェック
+            const allTiles = this.getAllTiles();
+            const totalTiles = allTiles.manzu.length + allTiles.pinzu.length + allTiles.sozu.length + allTiles.zihai.length;
+            if (this.collection.length === totalTiles) {
+                // 少し遅延させてから表示
+                setTimeout(() => {
+                    this.showCompletePopup();
+                }, 1000);
+            }
         }
         
         return newTiles;
