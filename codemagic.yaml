@@ -28,14 +28,14 @@ workflows:
         script: |
           npm install -g @capacitor/cli
           npx cap sync ios
-      - name: Increment build number
-        script: |
-          cd ios/App
-          agvtool new-version -all $(($(date +%s) / 60))
-          agvtool new-marketing-version 2.1.0
       - name: Set up code signing settings on Xcode project
         script: |
           xcode-project use-profiles
+      - name: Increment build number and set version
+        script: |
+          cd ios/App
+          agvtool new-marketing-version 2.1.0
+          agvtool new-version -all $(($(date +%s) / 60))
       - name: Build ipa for distribution
         script: |
           xcode-project build-ipa \
