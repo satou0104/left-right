@@ -2,6 +2,7 @@
   "appId": "com.satou0104.sayuurakka",
   "appName": "左右落下",
   "webDir": "www",
+  "version": "2.1.0",
   "bundledWebRuntime": false,
   "plugins": {
     "AdMob": {
