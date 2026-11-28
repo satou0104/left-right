@@ -33,6 +33,128 @@ class FallingGame {
         this.initRankingName(); // ランキング名の初期化
         this.updateCreditDisplay(); // クレジット表示を更新
         this.checkMonthlyReward(); // 月次報酬チェック
+        
+        // 🔧 DEBUG: 全麻雀牌を取得（後で削除）
+        this.addAllTilesForDebug();
+        
+        // 🔧 DEBUG: コンプリート確認（後で削除）
+        this.checkCompleteForDebug();
+    }
+    
+    // 🔧 DEBUG: 全34種類の麻雀牌を取得（後で削除）
+    addAllTilesForDebug() {
+        const allTiles = this.getAllTiles();
+        const allTilesList = [
+            ...allTiles.manzu,
+            ...allTiles.pinzu,
+            ...allTiles.sozu,
+            ...allTiles.zihai
+        ];
+        this.collection = allTilesList;
+        this.saveCollection();
+        console.log('🔧 DEBUG: 全34種類の麻雀牌を取得しました');
+    }
+    
+    // 🔧 DEBUG: コンプリート画面を表示（後で削除）
+    checkCompleteForDebug() {
+        setTimeout(() => {
+            const allTiles = this.getAllTiles();
+            const totalTiles = allTiles.manzu.length + allTiles.pinzu.length + allTiles.sozu.length + allTiles.zihai.length;
+            if (this.collection.length === totalTiles) {
+                this.showCompletePopup();
+            }
+        }, 1000); // 1秒後に表示
+    }
+    
+    // 🔧 DEBUG: コンプリートポップアップ（後で削除）
+    showCompletePopup() {
+        const overlay = document.createElement('div');
+        overlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        `;
+        
+        const popup = document.createElement('div');
+        popup.style.cssText = `
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 2px solid #ffd700;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        `;
+        
+        const allTiles = this.getAllTiles();
+        const allTilesList = [
+            ...allTiles.manzu,
+            ...allTiles.pinzu,
+            ...allTiles.sozu,
+            ...allTiles.zihai
+        ];
+        
+        const tilesHTML = allTilesList.map(tile => {
+            const folder = this.getTileFolder(tile);
+            return `<img src="${folder}/${tile}.png" style="width: 40px; height: 53px; margin: 2px; border: 2px solid #ffd700; border-radius: 3px;">`;
+        }).join('');
+        
+        popup.innerHTML = `
+            <h2 style="color: #ffd700; font-size: 24px; margin-bottom: 15px; text-shadow: 0 0 10px #ffd700;">全種コンプリート！</h2>
+            <p style="color: #ffffff; font-size: 16px; margin-bottom: 10px;">おめでとうございます！<br>34種類すべての麻雀牌を集めました！</p>
+            <p style="color: #ffffff; font-size: 16px; margin-bottom: 10px; font-weight: 600;">Thank you for playing!</p>
+            <p style="
+                font-size: 15px; 
+                margin-bottom: 15px; 
+                font-weight: 600;
+                background: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3);
+                background-size: 200% 100%;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                animation: rainbow 3s linear infinite;
+            ">以降、広告は発生しません。</p>
+            <style>
+                @keyframes rainbow {
+                    0% { background-position: 0% 50%; }
+                    100% { background-position: 200% 50%; }
+                }
+            </style>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; margin-bottom: 15px; max-height: 350px; overflow-y: auto;">
+                ${tilesHTML}
+            </div>
+            <button id="close-complete-btn" style="
+                width: 100%;
+                padding: 12px;
+                font-size: 16px;
+                font-weight: 700;
+                background: linear-gradient(135deg, #ffd700, #ffed4e);
+                color: #000;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+            ">閉じる</button>
+        `;
+        
+        overlay.appendChild(popup);
+        document.body.appendChild(overlay);
+        
+        document.getElementById('close-complete-btn').addEventListener('click', () => {
+            // コンプリート特典: 広告なし + クレジット99
+            localStorage.setItem('collectionComplete', 'true');
+            this.credits = 99;
+            this.saveCredits();
+            this.updateCreditDisplay();
+            document.body.removeChild(overlay);
+        });
     }
     
     // スーパーハードのアンロック状態をチェック
@@ -227,6 +349,11 @@ class FallingGame {
     
     // クレジットを消費
     useCredit() {
+        // v2.1.0: コンプリート特典 - クレジット減らない
+        if (localStorage.getItem('collectionComplete') === 'true') {
+            return true; // クレジットを消費せずに常に成功
+        }
+        
         if (this.credits > 0) {
             this.credits--;
             this.saveCredits();
@@ -245,6 +372,10 @@ class FallingGame {
     
     // クレジットが0かチェック
     hasCredits() {
+        // v2.1.0: コンプリート特典 - 広告なし
+        if (localStorage.getItem('collectionComplete') === 'true') {
+            return true; // 常にクレジットありとして扱う
+        }
         return this.credits > 0;
     }
     
