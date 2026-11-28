@@ -10,7 +10,7 @@ workflows:
         distribution_type: app_store
         bundle_identifier: com.satou0104.sayuurakka
       vars:
-        XCODE_PROJECT: "ios/App/App.xcodeproj"
+        XCODE_WORKSPACE: "ios/App/App.xcworkspace"
         XCODE_SCHEME: "App"
       xcode: latest
       cocoapods: default
@@ -32,13 +32,14 @@ workflows:
         script: |
           cd ios/App
           agvtool new-version -all $(($(date +%s) / 60))
+          agvtool new-marketing-version 2.1.0
       - name: Set up code signing settings on Xcode project
         script: |
           xcode-project use-profiles
       - name: Build ipa for distribution
         script: |
           xcode-project build-ipa \
-            --project "$XCODE_PROJECT" \
+            --workspace "$XCODE_WORKSPACE" \
             --scheme "$XCODE_SCHEME"
     artifacts:
       - build/ios/ipa/*.ipa
